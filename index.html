@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+:root{
+  /* Core Colors - Dark Theme */
+  --bg-primary:#0d1117;
+  --bg-secondary:#161b22;
+  --bg-tertiary:#21262d;
+  --bg-info:rgba(56,139,253,0.15);
+  --bg-success:rgba(46,160,67,0.15);
+  --bg-warning:rgba(187,128,9,0.15);
+  
+  /* Text Colors */
+  --text-primary:#e6edf3;
+  --text-secondary:#7d8590;
+  --text-tertiary:#484f58;
+  --text-info:#58a6ff;
+  --text-success:#3fb950;
+  --text-warning:#d29922;
+  --text-error:#f85149;
+  
+  /* Border Colors */
+  --border-primary:#30363d;
+  --border-secondary:#21262d;
+  --border-tertiary:#161b22;
+  --border-info:#388bfd;
+  --border-success:#238636;
+  
+  /* Accent Gradients */
+  --gradient-cyan:linear-gradient(135deg,#22d3ee 0%,#06b6d4 100%);
+  --gradient-blue:linear-gradient(135deg,#60a5fa 0%,#3b82f6 100%);
+  --gradient-green:linear-gradient(135deg,#4ade80 0%,#22c55e 100%);
+  --gradient-purple:linear-gradient(135deg,#c084fc 0%,#a855f7 100%);
+  --gradient-orange:linear-gradient(135deg,#fb923c 0%,#f97316 100%);
+  
+  /* Glow Effects */
+  --glow-cyan:0 0 20px rgba(34,211,238,0.4);
+  --glow-blue:0 0 20px rgba(96,165,250,0.4);
+  --glow-green:0 0 20px rgba(74,222,128,0.4);
+  
+  /* Typography */
+  --font-sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'SF Mono',Monaco,Consolas,'Liberation Mono',monospace;
+  
+  /* Spacing */
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg-primary);font-family:var(--font-sans);color:var(--text-primary);overflow:hidden}
+#app{display:flex;height:100vh;width:100vw;border:1px solid var(--border-primary);overflow:hidden;background:var(--bg-secondary);position:relative;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5)}
+#sidebar{width:200px;background:var(--bg-primary);border-right:1px solid var(--border-primary);display:flex;flex-direction:column;flex-shrink:0;padding:16px;gap:8px}
+#logo{padding:8px 0 16px;border-bottom:1px solid var(--border-secondary);margin-bottom:8px}
+.logo-t{font-size:20px;font-weight:700;background:var(--gradient-cyan);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-shadow:0 0 30px rgba(34,211,238,0.3);letter-spacing:-0.5px}
+.logo-s{font-size:9px;color:var(--text-tertiary);font-family:var(--font-mono);letter-spacing:2px;margin-top:4px;text-transform:uppercase}
+.nav-section{font-size:10px;font-family:var(--font-mono);color:var(--text-tertiary);letter-spacing:2px;padding:16px 0 8px;text-transform:uppercase;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;font-size:13px;color:var(--text-secondary);border-radius:var(--radius-md);transition:all 0.2s ease;border:1px solid transparent}
+.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.q-card{background:linear-gradient(145deg,var(--bg-secondary) 0%,var(--bg-tertiary) 100%);border:1px solid var(--border-primary);border-radius:var(--radius-md);padding:16px;transition:all 0.3s ease;position:relative;overflow:hidden}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gradient-cyan);opacity:0;transition:opacity 0.3s}
+.q-card:hover{border-color:var(--border-info);transform:translateY(-3px);box-shadow:0 8px 25px rgba(0,0,0,0.3)}
+.q-card:hover::before{opacity:1}
+.q-num{font-size:22px;font-weight:700;color:var(--text-primary);font-family:var(--font-mono);text-shadow:0 0 20px rgba(88,166,255,0.4);letter-spacing:-1px}
+.q-lbl{font-size:10px;color:var(--text-secondary);margin-top:6px;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.nav-item:hover{color:var(--text-primary);background:var(--bg-tertiary);border-color:var(--border-primary);transform:translateX(2px)}
+.nav-item.active{color:var(--text-info);background:var(--bg-info);border-color:var(--border-info);box-shadow:0 0 12px rgba(56,139,253,0.3)}
+.el-pick{padding:20px 0 0;margin-top:auto;border-top:2px solid var(--border-info);background:var(--bg-secondary);margin:20px -16px -16px;padding:20px 16px 16px;border-radius:0 0 var(--radius-md) var(--radius-md)}
+.el-pick label{font-size:11px;font-family:var(--font-mono);color:var(--text-info);letter-spacing:2px;display:block;margin-bottom:10px;text-transform:uppercase;font-weight:700;text-shadow:0 0 10px rgba(88,166,255,0.3)}
+#el-select{width:100%;font-size:13px;padding:12px 14px;border-radius:var(--radius-md);border:2px solid var(--border-info);background:var(--bg-primary);color:var(--text-primary);cursor:pointer;font-family:var(--font-mono);transition:all 0.25s;font-weight:500}
+#el-select:hover{border-color:var(--text-info);box-shadow:0 0 15px rgba(88,166,255,0.2)}
+#el-select:focus{outline:none;border-color:var(--text-info);box-shadow:0 0 0 4px rgba(56,139,253,0.25),0 0 20px rgba(88,166,255,0.3)}
+#center{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--bg-secondary)}
+#topbar{height:56px;background:var(--bg-primary);border-bottom:1px solid var(--border-primary);display:flex;align-items:center;gap:0;padding:0 20px;flex-shrink:0}
+.tb-item{display:flex;flex-direction:column;gap:2px;padding:0 16px;border-right:1px solid var(--border-secondary)}
+.tb-item:last-of-type{border-right:none}
+.tb-l{font-size:9px;font-family:var(--font-mono);color:var(--text-tertiary);letter-spacing:1.5px;text-transform:uppercase}
+.tb-v{font-size:14px;font-weight:600;color:var(--text-info);font-family:var(--font-mono)}
+.model-btns{margin-left:auto;display:flex;gap:8px}
+.mbtn{padding:6px 14px;border-radius:var(--radius-md);border:1px solid var(--border-primary);background:var(--bg-secondary);color:var(--text-secondary);font-size:11px;font-family:var(--font-mono);cursor:pointer;transition:all 0.2s;font-weight:500}
+.mbtn:hover{border-color:var(--border-info);color:var(--text-info)}
+.mbtn.active{background:var(--bg-info);color:var(--text-info);border-color:var(--border-info);box-shadow:0 0 12px rgba(56,139,253,0.3)}
+#module-wrap{flex:1;overflow:hidden;position:relative;background:var(--bg-secondary)}
+.module{display:none;flex-direction:column;height:100%;width:100%;position:relative}
+.module.active{display:flex}
+#three-canvas{width:100%;height:100%;display:block;cursor:grab;background:radial-gradient(ellipse at center,rgba(13,17,23,0) 0%,rgba(13,17,23,0.8) 100%)}
+#three-canvas:active{cursor:grabbing}
+.sh-head{padding:16px 24px;border-bottom:1px solid var(--border-primary);flex-shrink:0;background:var(--bg-primary)}
+.sh-head .of-title{font-size:16px;font-weight:600;background:var(--gradient-blue);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sh-head .of-sub{font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono);margin-top:4px}
+.sh-tabs{display:flex;gap:8px;padding:12px 24px;border-bottom:1px solid var(--border-primary);flex-shrink:0;flex-wrap:wrap;background:var(--bg-primary)}
+.sh-tab{padding:8px 16px;border-radius:var(--radius-md);border:1px solid var(--border-primary);background:var(--bg-secondary);color:var(--text-secondary);font-size:12px;font-family:var(--font-mono);cursor:pointer;transition:all 0.25s;font-weight:500}
+.sh-tab:hover{border-color:var(--border-info);color:var(--text-info);transform:translateY(-1px)}
+.sh-tab.active{background:var(--bg-info);color:var(--text-info);border-color:var(--border-info);box-shadow:var(--glow-blue)}
+.orb-sel-bar{display:flex;gap:8px;padding:10px 24px;border-bottom:1px solid var(--border-primary);flex-shrink:0;flex-wrap:wrap;align-items:center;background:var(--bg-secondary)}
+.orb-sel-label{font-size:10px;font-family:var(--font-mono);color:var(--text-tertiary);letter-spacing:1.5px;margin-right:8px;text-transform:uppercase;font-weight:500}
+.osel-btn{padding:6px 12px;border-radius:var(--radius-md);border:1px solid var(--border-primary);background:var(--bg-tertiary);color:var(--text-secondary);font-size:11px;font-family:var(--font-mono);cursor:pointer;transition:all 0.2s}
+.osel-btn:hover{border-color:var(--border-info);color:var(--text-info)}
+.osel-btn.active{background:var(--bg-info);color:var(--text-info);border-color:var(--border-info);box-shadow:0 0 10px rgba(56,139,253,0.2)}
+#subshell-wrap{flex:1;position:relative;overflow:hidden;min-height:0;background:var(--bg-secondary)}
+#ss-canvas{width:100%;height:100%;display:block;background:radial-gradient(ellipse at center,rgba(13,17,23,0) 0%,rgba(13,17,23,0.6) 100%)}
+.ss-info{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);text-align:center;font-size:11px;font-family:var(--font-mono);color:var(--text-secondary);pointer-events:none;padding:10px 24px;background:rgba(22,27,34,0.8);backdrop-filter:blur(10px);border-radius:var(--radius-lg);border:1px solid var(--border-primary);box-shadow:0 4px 20px rgba(0,0,0,0.3);max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tooltip-3d{position:absolute;background:var(--bg-primary);border:1px solid var(--border-primary);border-radius:var(--radius-md);padding:12px 16px;font-size:12px;font-family:var(--font-mono);pointer-events:none;display:none;z-index:100;min-width:160px;box-shadow:0 10px 40px rgba(0,0,0,0.4);backdrop-filter:blur(10px)}
+.tooltip-3d.show{display:block;animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.tt-name{font-weight:600;color:var(--text-info);margin-bottom:6px;font-size:14px}
+.tt-row{color:var(--text-secondary);margin-bottom:4px}
+.tt-row span{color:var(--text-primary);font-weight:500}
+#right-panel{width:260px;background:var(--bg-primary);border-left:1px solid var(--border-primary);overflow-y:auto;flex-shrink:0;padding:20px;gap:20px;display:flex;flex-direction:column}
+#right-panel::-webkit-scrollbar{width:4px}
+#right-panel::-webkit-scrollbar-track{background:var(--bg-secondary)}
+#right-panel::-webkit-scrollbar-thumb{background:var(--border-info);border-radius:2px}
+.rp-sec{padding:0;border-bottom:none}
+.rp-sec:not(:last-child){padding-bottom:20px;border-bottom:1px solid var(--border-secondary)}
+.rp-title{font-size:11px;font-family:var(--font-mono);color:var(--text-tertiary);letter-spacing:2px;margin-bottom:12px;text-transform:uppercase;font-weight:600;display:flex;align-items:center;gap:8px}
+.rp-title::before{content:'';width:4px;height:12px;background:var(--gradient-cyan);border-radius:2px}
+.el-hero{display:flex;align-items:center;gap:16px}
+.el-box{width:64px;height:64px;border-radius:var(--radius-lg);border:2px solid transparent;background:var(--bg-secondary);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;position:relative;box-shadow:0 0 0 1px var(--border-primary),inset 0 0 20px rgba(56,139,253,0.1)}
+.el-box::before{content:'';position:absolute;inset:-2px;border-radius:var(--radius-lg);padding:2px;background:var(--gradient-cyan);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0.8}
+.el-sym{font-size:28px;font-weight:700;color:var(--text-primary);line-height:1;letter-spacing:-1px}
+.el-num{font-size:11px;font-family:var(--font-mono);color:var(--text-info);margin-top:2px}
+.el-name{font-size:18px;font-weight:600;color:var(--text-primary);letter-spacing:-0.3px}
+.el-cat{font-size:12px;font-family:var(--font-mono);color:var(--text-success);margin-top:4px;font-weight:500}
+.el-mass{font-size:13px;color:var(--text-secondary);margin-top:4px}
+.cfg-disp{font-family:var(--font-mono);font-size:12px;background:var(--bg-secondary);border-radius:var(--radius-md);padding:12px;border:1px solid var(--border-primary);line-height:1.8;word-break:break-all;box-shadow:inset 0 0 20px rgba(0,0,0,0.2)}
+.cs{color:#58a6ff;font-weight:600}.cp{color:#3fb950;font-weight:600}.cd{color:#f0883e;font-weight:600}.cf{color:#f778ba;font-weight:600}
+.ie-val{font-size:24px;font-weight:600;font-family:var(--font-mono);color:var(--text-info);text-shadow:0 0 20px rgba(88,166,255,0.3)}
+.ie-sub{font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono);margin-top:6px}
+.en-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.en-lbl{font-size:11px;font-family:var(--font-mono);color:var(--text-tertiary);width:32px}
+.en-bar-w{flex:1;height:6px;background:var(--bg-tertiary);border-radius:3px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,0.3)}
+.en-bar{height:100%;border-radius:3px;transition:width 0.5s ease}
+.en-cnt{font-size:11px;font-family:var(--font-mono);color:var(--text-tertiary);width:20px;text-align:right}
+.hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:10px;font-family:var(--font-mono);color:var(--text-tertiary);pointer-events:none;letter-spacing:2px;opacity:0.7;background:rgba(13,17,23,0.8);padding:8px 16px;border-radius:var(--radius-lg);border:1px solid var(--border-primary);backdrop-filter:blur(10px)}
+.maker-footer{position:absolute;bottom:16px;left:16px;font-size:12px;font-family:var(--font-mono);color:var(--text-info);letter-spacing:3px;pointer-events:none;white-space:nowrap;text-shadow:0 0 30px rgba(88,166,255,0.6),0 0 60px rgba(88,166,255,0.3);font-weight:600;padding:8px 16px;background:rgba(22,27,34,0.9);border-radius:var(--radius-md);border:1px solid var(--border-info);backdrop-filter:blur(10px);box-shadow:0 0 30px rgba(88,166,255,0.2)}
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="sidebar">
+  <div id="logo">
+    <div class="logo-t">Atomic Structure</div>
+    <div class="logo-s">JEE PREPARATION</div>
+  </div>
+  <nav>
+    <div class="nav-section">MODULES</div>
+    <div class="nav-item active" onclick="switchMod('atom',this)">⚛ Atom Viewer</div>
+    <div class="nav-item" onclick="switchMod('sub',this)">🔮 Subshell 3D</div>
+  </nav>
+  <div class="el-pick">
+    <label>SELECT ELEMENT</label>
+    <select id="el-select" onchange="selectEl(this.value)"></select>
+  </div>
+</aside>
+
+<main id="center">
+  <div id="topbar">
+    <div class="tb-item"><div class="tb-l">ELEMENT</div><div class="tb-v" id="tb-el">Hydrogen</div></div>
+    <div class="tb-item"><div class="tb-l">Z</div><div class="tb-v" id="tb-z">1</div></div>
+    <div class="tb-item"><div class="tb-l">CONFIG</div><div class="tb-v" id="tb-cfg" style="font-size:10px">1s¹</div></div>
+    <div class="model-btns" id="model-btns">
+      <button class="mbtn active" onclick="setModel('bohr',this)">BOHR</button>
+      <button class="mbtn" onclick="setModel('quantum',this)">QUANTUM</button>
+    </div>
+  </div>
+  <div id="module-wrap">
+    <div id="mod-atom" class="module active" style="position:relative">
+      <canvas id="three-canvas"></canvas>
+      <div class="hint">DRAG TO ROTATE · SCROLL TO ZOOM</div>
+    </div>
+    <div id="mod-sub" class="module">
+      <div class="sh-head">
+        <div class="of-title">Subshell Explorer — 3D</div>
+        <div class="of-sub">Click orbital to isolate · Hover for info · Electrons shown precisely</div>
+      </div>
+      <div class="sh-tabs" id="sh-tabs"></div>
+      <div class="orb-sel-bar" id="orb-sel-bar">
+        <span class="orb-sel-label">ORBITAL:</span>
+      </div>
+      <div id="subshell-wrap" style="position:relative">
+        <canvas id="ss-canvas"></canvas>
+        <div class="ss-info" id="ss-info">1s: spherically symmetric · 2 electrons max</div>
+        <div class="tooltip-3d" id="tt3d">
+          <div class="tt-name" id="tt-name">1s</div>
+          <div class="tt-row">Max e⁻: <span id="tt-max">2</span></div>
+          <div class="tt-row">Current e⁻: <span id="tt-cur">1</span></div>
+          <div class="tt-row">Spins: <span id="tt-spin">↑</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<aside id="right-panel">
+  <div class="rp-sec">
+    <div class="rp-title">ELEMENT</div>
+    <div class="el-hero">
+      <div class="el-box"><div class="el-sym" id="rp-sym">H</div><div class="el-num" id="rp-z">1</div></div>
+      <div><div class="el-name" id="rp-name">Hydrogen</div><div class="el-cat" id="rp-cat">Nonmetal</div><div class="el-mass" id="rp-mass">1.008 u</div></div>
+    </div>
+  </div>
+  <div class="rp-sec">
+    <div class="rp-title">ELECTRON CONFIG</div>
+    <div class="cfg-disp" id="rp-cfg"><span class="cs">1s¹</span></div>
+  </div>
+  <div class="rp-sec">
+    <div class="rp-title">ENERGY LEVELS</div>
+    <div id="rp-energy"></div>
+  </div>
+  <div class="rp-sec">
+    <div class="rp-title">QUANTUM NUMBERS</div>
+    <div class="q-grid" id="rp-q"></div>
+  </div>
+  <div class="rp-sec">
+    <div class="rp-title">IONIZATION ENERGY</div>
+    <div class="ie-val" id="rp-ie">13.60 eV</div>
+    <div class="ie-sub">1st ionization energy</div>
+  </div>
+</aside>
+
+<div class="maker-footer">MADE BY UTKARSH</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const ELEMENTS=[
+  {z:1,sym:'H',name:'Hydrogen',mass:'1.008',cat:'Nonmetal',ie:'13.60',config:'1s¹'},
+  {z:2,sym:'He',name:'Helium',mass:'4.003',cat:'Noble Gas',ie:'24.59',config:'1s²'},
+  {z:3,sym:'Li',name:'Lithium',mass:'6.941',cat:'Alkali Metal',ie:'5.39',config:'[He] 2s¹'},
+  {z:4,sym:'Be',name:'Beryllium',mass:'9.012',cat:'Alkaline Earth',ie:'9.32',config:'[He] 2s²'},
+  {z:5,sym:'B',name:'Boron',mass:'10.811',cat:'Metalloid',ie:'8.30',config:'[He] 2s² 2p¹'},
+  {z:6,sym:'C',name:'Carbon',mass:'12.011',cat:'Nonmetal',ie:'11.26',config:'[He] 2s² 2p²'},
+  {z:7,sym:'N',name:'Nitrogen',mass:'14.007',cat:'Nonmetal',ie:'14.53',config:'[He] 2s² 2p³'},
+  {z:8,sym:'O',name:'Oxygen',mass:'15.999',cat:'Nonmetal',ie:'13.62',config:'[He] 2s² 2p⁴'},
+  {z:9,sym:'F',name:'Fluorine',mass:'18.998',cat:'Halogen',ie:'17.42',config:'[He] 2s² 2p⁵'},
+  {z:10,sym:'Ne',name:'Neon',mass:'20.180',cat:'Noble Gas',ie:'21.56',config:'[He] 2s² 2p⁶'},
+  {z:11,sym:'Na',name:'Sodium',mass:'22.990',cat:'Alkali Metal',ie:'5.14',config:'[Ne] 3s¹'},
+  {z:12,sym:'Mg',name:'Magnesium',mass:'24.305',cat:'Alkaline Earth',ie:'7.65',config:'[Ne] 3s²'},
+  {z:13,sym:'Al',name:'Aluminium',mass:'26.982',cat:'Post-transition',ie:'5.99',config:'[Ne] 3s² 3p¹'},
+  {z:14,sym:'Si',name:'Silicon',mass:'28.086',cat:'Metalloid',ie:'8.15',config:'[Ne] 3s² 3p²'},
+  {z:15,sym:'P',name:'Phosphorus',mass:'30.974',cat:'Nonmetal',ie:'10.49',config:'[Ne] 3s² 3p³'},
+  {z:16,sym:'S',name:'Sulfur',mass:'32.065',cat:'Nonmetal',ie:'10.36',config:'[Ne] 3s² 3p⁴'},
+  {z:17,sym:'Cl',name:'Chlorine',mass:'35.453',cat:'Halogen',ie:'12.97',config:'[Ne] 3s² 3p⁵'},
+  {z:18,sym:'Ar',name:'Argon',mass:'39.948',cat:'Noble Gas',ie:'15.76',config:'[Ne] 3s² 3p⁶'},
+  {z:19,sym:'K',name:'Potassium',mass:'39.098',cat:'Alkali Metal',ie:'4.34',config:'[Ar] 4s¹'},
+  {z:20,sym:'Ca',name:'Calcium',mass:'40.078',cat:'Alkaline Earth',ie:'6.11',config:'[Ar] 4s²'},
+  {z:21,sym:'Sc',name:'Scandium',mass:'44.956',cat:'Transition Metal',ie:'6.56',config:'[Ar] 4s² 3d¹'},
+  {z:22,sym:'Ti',name:'Titanium',mass:'47.867',cat:'Transition Metal',ie:'6.83',config:'[Ar] 4s² 3d²'},
+  {z:23,sym:'V',name:'Vanadium',mass:'50.942',cat:'Transition Metal',ie:'6.75',config:'[Ar] 4s² 3d³'},
+  {z:24,sym:'Cr',name:'Chromium',mass:'51.996',cat:'Transition Metal',ie:'6.77',config:'[Ar] 4s¹ 3d⁵ ⚡'},
+  {z:25,sym:'Mn',name:'Manganese',mass:'54.938',cat:'Transition Metal',ie:'7.43',config:'[Ar] 4s² 3d⁵'},
+  {z:26,sym:'Fe',name:'Iron',mass:'55.845',cat:'Transition Metal',ie:'7.90',config:'[Ar] 4s² 3d⁶'},
+  {z:27,sym:'Co',name:'Cobalt',mass:'58.933',cat:'Transition Metal',ie:'7.88',config:'[Ar] 4s² 3d⁷'},
+  {z:28,sym:'Ni',name:'Nickel',mass:'58.693',cat:'Transition Metal',ie:'7.64',config:'[Ar] 4s² 3d⁸'},
+  {z:29,sym:'Cu',name:'Copper',mass:'63.546',cat:'Transition Metal',ie:'7.73',config:'[Ar] 4s¹ 3d¹⁰ ⚡'},
+  {z:30,sym:'Zn',name:'Zinc',mass:'65.38',cat:'Transition Metal',ie:'9.39',config:'[Ar] 4s² 3d¹⁰'},
+  {z:36,sym:'Kr',name:'Krypton',mass:'83.798',cat:'Noble Gas',ie:'14.00',config:'[Ar] 4s² 3d¹⁰ 4p⁶'},
+  {z:47,sym:'Ag',name:'Silver',mass:'107.868',cat:'Transition Metal',ie:'7.58',config:'[Kr] 5s¹ 4d¹⁰ ⚡'},
+  {z:54,sym:'Xe',name:'Xenon',mass:'131.293',cat:'Noble Gas',ie:'12.13',config:'[Kr] 5s² 4d¹⁰ 5p⁶'},
+  {z:79,sym:'Au',name:'Gold',mass:'196.967',cat:'Transition Metal',ie:'9.23',config:'[Xe] 6s¹ 4f¹⁴ 5d¹⁰ ⚡'},
+  {z:92,sym:'U',name:'Uranium',mass:'238.029',cat:'Actinide',ie:'6.19',config:'[Rn] 7s² 5f³ 6d¹'},
+];
+
+const FILLING=[
+  {n:'1s',t:'s',c:1,max:2},{n:'2s',t:'s',c:1,max:2},{n:'2p',t:'p',c:3,max:6},
+  {n:'3s',t:'s',c:1,max:2},{n:'3p',t:'p',c:3,max:6},{n:'4s',t:'s',c:1,max:2},
+  {n:'3d',t:'d',c:5,max:10},{n:'4p',t:'p',c:3,max:6},{n:'5s',t:'s',c:1,max:2},
+  {n:'4d',t:'d',c:5,max:10},{n:'5p',t:'p',c:3,max:6},{n:'6s',t:'s',c:1,max:2},
+  {n:'4f',t:'f',c:7,max:14},{n:'5d',t:'d',c:5,max:10},{n:'6p',t:'p',c:3,max:6},
+  {n:'7s',t:'s',c:1,max:2},{n:'5f',t:'f',c:7,max:14},{n:'6d',t:'d',c:5,max:10},
+];
+const EXCEPTIONS=new Set([24,29,41,42,44,45,46,47,57,58,64,78,79,96]);
+
+// Orbital definitions for 3D subshell explorer
+const ORBITAL_DEFS = {
+  s: [{id:'s',label:'s',desc:'Spherical, l=0, m=0',max:2,axis:null,type:'sphere'}],
+  p: [
+    {id:'px',label:'pₓ',desc:'Dumbbell along x-axis, l=1, m=±1',max:2,axis:0,type:'dumbbell'},
+    {id:'py',label:'pᵧ',desc:'Dumbbell along y-axis, l=1, m=0',max:2,axis:1,type:'dumbbell'},
+    {id:'pz',label:'p_z',desc:'Dumbbell along z-axis, l=1, m=±1',max:2,axis:2,type:'dumbbell'},
+  ],
+  d: [
+    {id:'dxy',label:'d_xy',desc:'Cloverleaf in xy-plane, l=2, m=±2',max:2,axes:[0,1],type:'clover'},
+    {id:'dxz',label:'d_xz',desc:'Cloverleaf in xz-plane, l=2, m=±1',max:2,axes:[0,2],type:'clover'},
+    {id:'dyz',label:'d_yz',desc:'Cloverleaf in yz-plane, l=2, m=±1',max:2,axes:[1,2],type:'clover'},
+    {id:'dx2y2',label:'d_x²-y²',desc:'Cloverleaf rotated 45°, l=2, m=±2',max:2,axes:[0,1],type:'clover45',},
+    {id:'dz2',label:'d_z²',desc:'Dumbbell+ring along z, l=2, m=0',max:2,axis:2,type:'dz2'},
+  ],
+  f: [
+    {id:'f1',label:'f₁',desc:'f orbital: l=3, m=-3',max:2,angle:0,type:'f'},
+    {id:'f2',label:'f₂',desc:'f orbital: l=3, m=-2',max:2,angle:Math.PI*2/7,type:'f'},
+    {id:'f3',label:'f₃',desc:'f orbital: l=3, m=-1',max:2,angle:Math.PI*4/7,type:'f'},
+    {id:'f4',label:'f₄',desc:'f orbital: l=3, m=0',max:2,angle:Math.PI*6/7,type:'f'},
+    {id:'f5',label:'f₅',desc:'f orbital: l=3, m=+1',max:2,angle:Math.PI*8/7,type:'f'},
+    {id:'f6',label:'f₆',desc:'f orbital: l=3, m=+2',max:2,angle:Math.PI*10/7,type:'f'},
+    {id:'f7',label:'f₇',desc:'f orbital: l=3, m=+3',max:2,angle:Math.PI*12/7,type:'f'},
+  ]
+};
+
+function getShells(z){
+  const caps=[2,8,8,18,18,32];let r=[],left=z;
+  for(const c of caps){if(left<=0)break;const n=Math.min(left,c);r.push(n);left-=n;}
+  return r;
+}
+
+// Count electrons per orbital for element
+function getOrbitalElectrons(z, subshell){
+  let rem=z;
+  const res={};
+  FILLING.forEach(orb=>{
+    if(rem<=0)return;
+    const fill=Math.min(rem,orb.max);
+    if(orb.t!==subshell){rem-=fill;return;}
+    // distribute fill across orbitals (Hund's rule)
+    const defs=ORBITAL_DEFS[subshell];
+    if(!defs){rem-=fill;return;}
+    // First pass: one electron per orbital
+    let placed=0;
+    defs.forEach(d=>{res[d.id]=0;});
+    for(let i=0;i<fill&&i<defs.length;i++){res[defs[i].id]=1;placed++;}
+    // Second pass: pair up
+    let extra=fill-placed;
+    for(let i=0;i<defs.length&&extra>0;i++){res[defs[i].id]=2;extra--;}
+    rem-=fill;
+  });
+  return res;
+}
+
+let curEl=ELEMENTS[0],curModel='bohr',activeMod='atom';
+let curSubshell='1s';
+let selectedOrbital='all';
+
+function populateSelect(){
+  const sel=document.getElementById('el-select');
+  ELEMENTS.forEach(e=>{
+    const o=document.createElement('option');
+    o.value=e.z;o.textContent=`${e.z}. ${e.sym} — ${e.name}`;sel.appendChild(o);
+  });
+}
+populateSelect();
+
+function selectEl(z){
+  curEl=ELEMENTS.find(e=>e.z==z)||ELEMENTS[0];
+  updateTopbar();updateRightPanel();
+  if(activeMod==='atom')buildAtom();
+  if(activeMod==='sub'){buildSubshellTabs();buildOrbSelBar();buildSubshell3D(curSubshell,selectedOrbital);}
+}
+
+function switchMod(id,navEl){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  navEl.classList.add('active');
+  document.querySelectorAll('.module').forEach(m=>{m.classList.remove('active');m.style.display='none';});
+  const t=document.getElementById('mod-'+id);
+  t.style.display='flex';t.classList.add('active');
+  document.getElementById('model-btns').style.display=id==='atom'?'flex':'none';
+  activeMod=id;
+  if(id==='atom')buildAtom();
+  if(id==='sub'){buildSubshellTabs();buildOrbSelBar();setTimeout(()=>initSSCanvas(),60);}
+}
+document.getElementById('mod-atom').style.display='flex';
+
+function updateTopbar(){
+  document.getElementById('tb-el').textContent=curEl.name;
+  document.getElementById('tb-z').textContent=curEl.z;
+  document.getElementById('tb-cfg').textContent=curEl.config.replace(' ⚡','');
+}
+
+function updateRightPanel(){
+  const el=curEl;
+  document.getElementById('rp-sym').textContent=el.sym;
+  document.getElementById('rp-z').textContent=el.z;
+  document.getElementById('rp-name').textContent=el.name;
+  document.getElementById('rp-cat').textContent=el.cat;
+  document.getElementById('rp-mass').textContent=el.mass+' u';
+  document.getElementById('rp-ie').textContent=el.ie+' eV';
+  const raw=el.config.replace(' ⚡','');
+  let html='';
+  raw.split(' ').forEach(p=>{
+    if(p.startsWith('['))html+=`<span style="color:var(--color-text-tertiary)">${p} </span>`;
+    else{
+      const l=(p.match(/[spdf]/)||[''])[0];
+      const cls={'s':'cs','p':'cp','d':'cd','f':'cf'}[l]||'';
+      html+=`<span class="${cls}">${p} </span>`;
+    }
+  });
+  document.getElementById('rp-cfg').innerHTML=html;
+  const shells=getShells(el.z);
+  const colors=['var(--color-text-info)','var(--color-text-success)','#EF9F27','#D4537E','#E24B4A','#5DCAA5'];
+  let eh='';
+  shells.forEach((cnt,i)=>{
+    const cap=i===0?2:i<3?8:18;
+    const pct=Math.round(cnt/cap*100);
+    eh+=`<div class="en-row"><div class="en-lbl">n=${i+1}</div><div class="en-bar-w"><div class="en-bar" style="width:${pct}%;background:${colors[i]||colors[0]}"></div></div><div class="en-cnt">${cnt}</div></div>`;
+  });
+  document.getElementById('rp-energy').innerHTML=eh;
+  const ls=shells.length;
+  const raw2=el.config.replace(' ⚡','');
+  const last=raw2.split(' ').pop();
+  const l=last.includes('s')?0:last.includes('p')?1:last.includes('d')?2:3;
+  const ms=shells[ls-1]%2===1?'+½':'-½';
+  document.getElementById('rp-q').innerHTML=`
+    <div class="q-card"><div class="q-num">${ls}</div><div class="q-lbl">n (principal)</div></div>
+    <div class="q-card"><div class="q-num">${l}</div><div class="q-lbl">l (azimuthal)</div></div>
+    <div class="q-card"><div class="q-num">0</div><div class="q-lbl">mₗ (magnetic)</div></div>
+    <div class="q-card"><div class="q-num">${ms}</div><div class="q-lbl">mₛ (spin)</div></div>`;
+}
+
+// ---- THREE.JS ATOM VIEWER ----
+let scene,camera,renderer,animId;
+let atomGrp,elMeshes=[],nucMesh;
+let isDrag=false,prevM={x:0,y:0},rotX=0,rotY=0;
+let t3=0;
+
+function initThree(){
+  const cv=document.getElementById('three-canvas');
+  const wr=document.getElementById('mod-atom');
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(50,wr.clientWidth/wr.clientHeight,0.1,1000);
+  camera.position.z=8;
+  renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setClearColor(0,0);
+  const resize=()=>{const w=wr.clientWidth,h=wr.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};
+  resize();window.addEventListener('resize',resize);
+  atomGrp=new THREE.Group();scene.add(atomGrp);
+  scene.add(new THREE.AmbientLight(0x1a2332,0.6));
+  const pl=new THREE.PointLight(0x58a6ff,1.5,80);pl.position.set(5,5,5);scene.add(pl);
+  const pl2=new THREE.PointLight(0x22d3ee,0.8,80);pl2.position.set(-5,-3,3);scene.add(pl2);
+  const pl3=new THREE.PointLight(0xf778ba,0.5,60);pl3.position.set(0,5,-5);scene.add(pl3);
+  cv.addEventListener('mousedown',e=>{isDrag=true;prevM={x:e.clientX,y:e.clientY};});
+  window.addEventListener('mouseup',()=>isDrag=false);
+  window.addEventListener('mousemove',e=>{if(!isDrag)return;rotY+=(e.clientX-prevM.x)*0.012;rotX+=(e.clientY-prevM.y)*0.012;prevM={x:e.clientX,y:e.clientY};});
+  cv.addEventListener('wheel',e=>{camera.position.z=Math.max(3,Math.min(22,camera.position.z+e.deltaY*0.02));});
+  buildAtom();loop3();
+}
+
+function buildAtom(){
+  while(atomGrp.children.length)atomGrp.remove(atomGrp.children[0]);
+  elMeshes=[];
+  const z=curEl.z,shells=getShells(z);
+  const nR=0.22+Math.cbrt(z)*0.07;
+  nucMesh=new THREE.Mesh(new THREE.SphereGeometry(nR,32,32),new THREE.MeshPhongMaterial({color:0x58a6ff,emissive:0x1f6feb,emissiveIntensity:0.8,shininess:200,specular:0xffffff}));
+  atomGrp.add(nucMesh);
+  atomGrp.add(new THREE.Mesh(new THREE.SphereGeometry(nR*1.6,16,16),new THREE.MeshBasicMaterial({color:0x58a6ff,transparent:true,opacity:0.05})));
+  if(curModel==='bohr')buildBohr(shells);else buildQuantum(shells);
+}
+function buildBohr(shells){
+  const ec=[0x58a6ff,0x22d3ee,0xf0883e,0xf778ba,0xa371f7,0x3fb950,0xff7b72];
+  shells.forEach((cnt,i)=>{
+    const r=0.9+i*0.85;
+    const pts=[];for(let j=0;j<=128;j++){const a=j/128*Math.PI*2,tl=(i%3)*0.25;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r*Math.cos(tl),Math.sin(a)*r*Math.sin(tl)));}
+    const og=new THREE.BufferGeometry().setFromPoints(pts);
+    atomGrp.add(new THREE.Line(og,new THREE.LineBasicMaterial({color:ec[i%ec.length],transparent:true,opacity:0.25})));
+    for(let j=0;j<cnt;j++){
+      const sa=j/cnt*Math.PI*2,tl=(i%3)*0.25;
+      const em=new THREE.Mesh(new THREE.SphereGeometry(0.08,16,16),new THREE.MeshPhongMaterial({color:ec[i%ec.length],emissive:ec[i%ec.length],emissiveIntensity:0.6,shininess:120}));
+      em.userData={r,sa,spd:0.3+cnt*0.04,tl,si:i};
+      atomGrp.add(em);elMeshes.push(em);
+      em.add(new THREE.Mesh(new THREE.SphereGeometry(0.15,10,10),new THREE.MeshBasicMaterial({color:ec[i%ec.length],transparent:true,opacity:0.15})));
+    }
+  });
+}
+function buildQuantum(shells){
+  const ec=[0x58a6ff,0x22d3ee,0xf0883e,0xf778ba,0xa371f7,0x3fb950,0xff7b72];
+  shells.forEach((cnt,i)=>{
+    const r=0.9+i*0.85;const n=Math.min(cnt*100,500);const pos=new Float32Array(n*3);
+    for(let k=0;k<n;k++){const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),rr=r*(0.55+Math.random()*0.9);pos[k*3]=rr*Math.sin(ph)*Math.cos(th);pos[k*3+1]=rr*Math.sin(ph)*Math.sin(th);pos[k*3+2]=rr*Math.cos(ph);}
+    const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    atomGrp.add(new THREE.Points(pg,new THREE.PointsMaterial({color:ec[i%ec.length],size:0.05,transparent:true,opacity:0.6})));
+  });
+}
+function loop3(){
+  animId=requestAnimationFrame(loop3);t3+=0.016;
+  atomGrp.rotation.x=rotX;atomGrp.rotation.y=rotY+t3*0.08;
+  if(nucMesh){const p=(Math.sin(t3*2)+1)/2;nucMesh.material.emissiveIntensity=0.3+p*0.5;}
+  if(curModel==='bohr'){elMeshes.forEach(e=>{const{r,sa,spd,tl}=e.userData,a=sa+t3*spd;e.position.set(Math.cos(a)*r,Math.sin(a)*r*Math.cos(tl),Math.sin(a)*r*Math.sin(tl));});}
+  renderer.render(scene,camera);
+}
+function setModel(m,btn){document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');curModel=m;if(activeMod==='atom')buildAtom();}
+
+// ---- 3D SUBSHELL EXPLORER ----
+let ssScene,ssCamera,ssRenderer,ssAnimId,ssGroup;
+let ssRotX=0,ssRotY=0,ssIsDrag=false,ssPrevM={x:0,y:0};
+let ssT=0;
+let orbitalObjects=[];// {mesh, cloudPoints, orbDef, electrons:[]}
+let highlightedOrbIdx=-1;// -1 = all
+let jitterTime=0;
+
+// Colors for subshells - matching theme
+const SUB_COLORS={s:0x58a6ff,p:0x22d3ee,d:0xf0883e,f:0xf778ba};
+const SUB_COLORS_BRIGHT={s:0x79b8ff,p:0x4ddbff,d:0xffb366,f:0xff9bce};
+
+function initSSCanvas(){
+  const cv=document.getElementById('ss-canvas');
+  const wr=document.getElementById('subshell-wrap');
+  if(!wr)return;
+  const W=wr.clientWidth,H=wr.clientHeight;
+  if(ssRenderer){ssRenderer.dispose();}
+  ssScene=new THREE.Scene();
+  ssCamera=new THREE.PerspectiveCamera(55,W/H,0.1,1000);
+  ssCamera.position.z=5;
+  ssRenderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  ssRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  ssRenderer.setSize(W,H);
+  ssRenderer.setClearColor(0x161b22,0);
+  ssGroup=new THREE.Group();ssScene.add(ssGroup);
+  ssScene.add(new THREE.AmbientLight(0x1a2332,0.7));
+  const sl=new THREE.PointLight(0x58a6ff,1.8,40);sl.position.set(4,4,4);ssScene.add(sl);
+  const sl2=new THREE.PointLight(0x22d3ee,1.0,40);sl2.position.set(-4,-2,3);ssScene.add(sl2);
+  const sl3=new THREE.PointLight(0xf778ba,0.6,40);sl3.position.set(0,-4,4);ssScene.add(sl3);
+
+  // Mouse events
+  cv.addEventListener('mousedown',e=>{ssIsDrag=true;ssPrevM={x:e.clientX,y:e.clientY};});
+  window.addEventListener('mouseup',()=>ssIsDrag=false);
+  window.addEventListener('mousemove',e=>{
+    if(!ssIsDrag)return;
+    ssRotY+=(e.clientX-ssPrevM.x)*0.012;ssRotX+=(e.clientY-ssPrevM.y)*0.012;
+    ssPrevM={x:e.clientX,y:e.clientY};
+  });
+  cv.addEventListener('wheel',e=>{ssCamera.position.z=Math.max(2,Math.min(14,ssCamera.position.z+e.deltaY*0.015));});
+
+  // Click to select orbital
+  cv.addEventListener('click',e=>{
+    if(Math.abs(e.movementX)>3||Math.abs(e.movementY)>3)return;
+    const rect=cv.getBoundingClientRect();
+    const mouse=new THREE.Vector2(
+      ((e.clientX-rect.left)/rect.width)*2-1,
+      -((e.clientY-rect.top)/rect.height)*2+1
+    );
+    pickOrbital(mouse);
+  });
+
+  // Hover tooltip
+  cv.addEventListener('mousemove',e=>{
+    if(ssIsDrag)return;
+    const rect=cv.getBoundingClientRect();
+    const mouse=new THREE.Vector2(
+      ((e.clientX-rect.left)/rect.width)*2-1,
+      -((e.clientY-rect.top)/rect.height)*2+1
+    );
+    hoverOrbital(mouse,e.clientX-rect.left,e.clientY-rect.top,rect);
+  });
+
+  const ro=new ResizeObserver(()=>{
+    const ww=wr.clientWidth,wh=wr.clientHeight;
+    ssCamera.aspect=ww/wh;ssCamera.updateProjectionMatrix();
+    ssRenderer.setSize(ww,wh);
+  });
+  ro.observe(wr);
+  buildSubshell3D(curSubshell,'all');
+  ssLoop();
+}
+
+// Get available subshells for current element based on its electron configuration
+function getAvailableSubshells(){
+  const subshells=[];
+  let rem=curEl.z;
+  for(const orb of FILLING){
+    if(rem<=0)break;
+    const fill=Math.min(rem,orb.max);
+    if(fill>0)subshells.push(orb.n);
+    rem-=fill;
+  }
+  if(subshells.length===0)subshells.push('1s');
+  return subshells;
+}
+
+function buildSubshellTabs(){
+  const tabs=document.getElementById('sh-tabs');
+  tabs.innerHTML='';
+  const available=getAvailableSubshells();
+  // Always add 'all' option at the end
+  available.push('all');
+  available.forEach(sub=>{
+    const btn=document.createElement('button');
+    btn.className='sh-tab'+(curSubshell===sub?' active':'');
+    btn.textContent=sub;
+    btn.onclick=()=>setSubshell(sub,btn);
+    tabs.appendChild(btn);
+  });
+  // If current subshell not available, select first one
+  if(!available.includes(curSubshell)){
+    curSubshell=available[0]||'all';
+  }
+}
+
+function buildOrbSelBar(){
+  const bar=document.getElementById('orb-sel-bar');
+  bar.innerHTML='<span class="orb-sel-label">ORBITAL:</span>';
+  if(curSubshell==='all')return;
+  const subType=curSubshell.slice(1); // 's', 'p', 'd', or 'f'
+  const defs=ORBITAL_DEFS[subType];
+  if(!defs)return;
+  const allBtn=document.createElement('button');
+  allBtn.className='osel-btn'+(selectedOrbital==='all'?' active':'');
+  allBtn.textContent='All';
+  allBtn.onclick=()=>{selectedOrbital='all';updateOrbSelBar();buildSubshell3D(curSubshell,'all');};
+  bar.appendChild(allBtn);
+  defs.forEach(d=>{
+    const btn=document.createElement('button');
+    btn.className='osel-btn'+(selectedOrbital===d.id?' active':'');
+    btn.textContent=d.label;
+    btn.onclick=()=>{selectedOrbital=d.id;updateOrbSelBar();buildSubshell3D(curSubshell,d.id);};
+    bar.appendChild(btn);
+  });
+}
+function updateOrbSelBar(){
+  if(curSubshell==='all')return;
+  const subType=curSubshell.slice(1);
+  const btns=document.querySelectorAll('#orb-sel-bar .osel-btn');
+  btns.forEach(b=>{
+    b.classList.toggle('active',(b.textContent==='All'&&selectedOrbital==='all')||(selectedOrbital!=='all'&&b.textContent===ORBITAL_DEFS[subType].find(d=>d.id===selectedOrbital)?.label));
+  });
+}
+
+function setSubshell(sub,btn){
+  curSubshell=sub;selectedOrbital='all';
+  document.querySelectorAll('.sh-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  buildOrbSelBar();
+  if(ssGroup)buildSubshell3D(sub,'all');
+}
+
+// Get electron count for specific subshell (e.g., '1s', '2p')
+function getSubshellElectronCount(z, subshellName){
+  let rem=z;
+  for(const orb of FILLING){
+    if(orb.n===subshellName){
+      return Math.min(rem,orb.max);
+    }
+    if(rem<=0)break;
+    rem-=Math.min(rem,orb.max);
+  }
+  return 0;
+}
+
+// Get electrons per orbital for a specific subshell instance
+function getSubshellOrbitalElectrons(z, subshellName){
+  const subType=subshellName.slice(1);
+  const totalE=getSubshellElectronCount(z, subshellName);
+  const defs=ORBITAL_DEFS[subType];
+  if(!defs)return{};
+  const res={};
+  defs.forEach(d=>res[d.id]=0);
+  // Apply Hund's rule: one per orbital first, then pair
+  let placed=0;
+  for(let i=0;i<totalE&&i<defs.length;i++){res[defs[i].id]=1;placed++;}
+  let extra=totalE-placed;
+  for(let i=0;i<defs.length&&extra>0;i++){res[defs[i].id]=2;extra--;}
+  return res;
+}
+
+// Main builder
+function buildSubshell3D(subName, selOrb){
+  if(!ssGroup)return;
+  while(ssGroup.children.length)ssGroup.remove(ssGroup.children[0]);
+  orbitalObjects=[];
+  highlightedOrbIdx=-1;
+
+  // Nucleus
+  const nm=new THREE.Mesh(new THREE.SphereGeometry(0.12,20,20),new THREE.MeshPhongMaterial({color:0x58a6ff,emissive:0x1f6feb,emissiveIntensity:0.9,shininess:200}));
+  ssGroup.add(nm);
+
+  // Axes
+  const axMat=new THREE.LineBasicMaterial({color:0x666666,transparent:true,opacity:0.12});
+  [[[0,0,0],[2.8,0,0]],[[0,0,0],[0,2.8,0]],[[0,0,0],[0,0,2.8]]].forEach(pts=>{
+    const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p)));
+    ssGroup.add(new THREE.Line(g,axMat));
+  });
+
+  if(subName==='all'){
+    buildAllFull();
+  } else {
+    const subType=subName.slice(1); // 's', 'p', 'd', or 'f'
+    const elCnt=getSubshellOrbitalElectrons(curEl.z,subName);
+    const defs=ORBITAL_DEFS[subType];
+    if(!defs)return;
+    defs.forEach((def,i)=>{
+      const eCnt=elCnt[def.id]||0;
+      const isSelected=selOrb==='all'||selOrb===def.id;
+      const orbObj=buildSingleOrbital(def,subType,eCnt,i,!isSelected);
+      orbitalObjects.push({def,eCnt,...orbObj});
+    });
+    // update info
+    const totalE=getSubshellElectronCount(curEl.z,subName);
+    const maxE={s:2,p:6,d:10,f:14}[subType]||2;
+    if(selOrb!=='all'){
+      const def=defs.find(d=>d.id===selOrb);
+      if(def){
+        const ec=elCnt[def.id]||0;
+        const spins=ec===0?'none':ec===1?'↑':'↑↓';
+        document.getElementById('ss-info').textContent=`${subName} ${def.label}: ${def.desc} · electrons: ${ec}/2 · spin: ${spins}`;
+      }
+    } else {
+      document.getElementById('ss-info').textContent=`${subName} subshell for ${curEl.name} (Z=${curEl.z}) · ${totalE}/${maxE} electrons · click orbital to inspect`;
+    }
+  }
+}
+
+function buildSingleOrbital(def,subType,eCnt,idx,dimmed){
+  const color=SUB_COLORS[subType]||0x00aaff;
+  const brightColor=SUB_COLORS_BRIGHT[subType]||0x44aaff;
+  const opacity=dimmed?0.12:0.5;
+  const group=new THREE.Group();
+  ssGroup.add(group);
+
+  let cloudPts;
+  if(def.type==='sphere'){
+    cloudPts=buildSCloud(1.4,600,opacity,color,group);
+  } else if(def.type==='dumbbell'){
+    cloudPts=buildPCloud(def.axis,1.6,500,opacity,color,group);
+  } else if(def.type==='clover'){
+    cloudPts=buildDClover(def.axes,1.5,450,opacity,color,group,false);
+  } else if(def.type==='clover45'){
+    cloudPts=buildDClover(def.axes,1.5,450,opacity,color,group,true);
+  } else if(def.type==='dz2'){
+    cloudPts=buildDz2Cloud(1.5,400,opacity,color,group);
+  } else if(def.type==='f'){
+    cloudPts=buildFCloud(def.angle,1.6,320,opacity,color,group);
+  }
+
+  // Place actual electrons
+  const electrons=[];
+  const ePositions=getElectronPositions(def,eCnt);
+  const spinColors=[0x44ccff,0x44ff88];
+  ePositions.forEach((pos,i)=>{
+    const spin=i===0?1:-1;
+    const eMat=new THREE.MeshPhongMaterial({
+      color:spinColors[i%2],emissive:spinColors[i%2],emissiveIntensity:dimmed?0.2:0.8,
+      shininess:180,transparent:true,opacity:dimmed?0.2:1.0
+    });
+    const eMesh=new THREE.Mesh(new THREE.SphereGeometry(0.1,14,14),eMat);
+    eMesh.position.set(...pos);
+    eMesh.userData={spin:spin>0?'↑':'↓',orbital:def.label,energy:subType,basePos:[...pos]};
+    // Glow halo
+    const halo=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,10),new THREE.MeshBasicMaterial({color:spinColors[i%2],transparent:true,opacity:dimmed?0.04:0.18}));
+    eMesh.add(halo);
+    group.add(eMesh);
+    electrons.push(eMesh);
+  });
+
+  return {group,cloudPts,electrons,dimmed};
+}
+
+function getElectronPositions(def,count){
+  if(count===0)return[];
+  if(def.type==='sphere'){
+    if(count===1)return[[0,0,0.6]];
+    return[[0,0,0.6],[0,0,-0.6]];
+  }
+  if(def.type==='dumbbell'){
+    const pos=[[0,0,0],[0,0,0]];
+    pos[0][def.axis]=1.4;pos[1][def.axis]=-1.4;
+    return count===1?[pos[0]]:[pos[0],pos[1]];
+  }
+  if(def.type==='clover'){
+    const a=def.axes[0],b=def.axes[1];
+    const p1=[0,0,0],p2=[0,0,0];
+    p1[a]=1.2;p1[b]=1.2;p2[a]=-1.2;p2[b]=-1.2;
+    return count===1?[p1]:[p1,p2];
+  }
+  if(def.type==='clover45'){
+    return count===1?[[1.4,0,0]]:[[1.4,0,0],[-1.4,0,0]];
+  }
+  if(def.type==='dz2'){
+    return count===1?[[0,0,1.5]]:[[0,0,1.5],[0,0,-1.5]];
+  }
+  if(def.type==='f'){
+    const a=def.angle;
+    const p1=[Math.cos(a)*1.4,Math.sin(a)*1.4,0.2];
+    const p2=[Math.cos(a+Math.PI)*1.2,Math.sin(a+Math.PI)*1.2,-0.2];
+    return count===1?[p1]:[p1,p2];
+  }
+  return[];
+}
+
+// Cloud builders
+function buildSCloud(r,n,opacity,color,group){
+  const pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+    const rr=r*(0.5+Math.random()*0.9);
+    pos[i*3]=rr*Math.sin(ph)*Math.cos(th);pos[i*3+1]=rr*Math.sin(ph)*Math.sin(th);pos[i*3+2]=rr*Math.cos(ph);
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({color,size:0.055,transparent:true,opacity,sizeAttenuation:true}));
+  group.add(pts);
+  // wireframe
+  const wg=new THREE.SphereGeometry(r*0.95,18,18);
+  group.add(new THREE.Mesh(wg,new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity:opacity*0.18})));
+  return pts;
+}
+function buildPCloud(axis,r,n,opacity,color,group){
+  const pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    const sign=Math.random()<0.5?1:-1;
+    const u1=Math.random()||1e-10;
+    const g1=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*Math.random());
+    const g2=Math.sqrt(-2*Math.log(Math.random()||1e-10))*Math.sin(2*Math.PI*Math.random());
+    const g3=Math.sqrt(-2*Math.log(Math.random()||1e-10))*Math.cos(2*Math.PI*Math.random());
+    const p=[g1*0.3,g2*0.3,g3*0.3];p[axis]+=sign*r;
+    pos[i*3]=p[0];pos[i*3+1]=p[1];pos[i*3+2]=p[2];
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({color,size:0.06,transparent:true,opacity,sizeAttenuation:true}));
+  group.add(pts);
+  for(const sign of[1,-1]){
+    const eg=new THREE.SphereGeometry(0.75,14,14);
+    const em=new THREE.Mesh(eg,new THREE.MeshBasicMaterial({color,transparent:true,opacity:opacity*0.1}));
+    const p=[0,0,0];p[axis]=sign*r*0.95;em.position.set(...p);
+    if(axis===0)em.scale.set(1.1,0.6,0.6);else if(axis===1)em.scale.set(0.6,1.1,0.6);else em.scale.set(0.6,0.6,1.1);
+    group.add(em);
+  }
+  return pts;
+}
+function buildDClover(axes,r,n,opacity,color,group,rot45){
+  const pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    const lobe=Math.floor(Math.random()*4);
+    const signs=[[1,1],[1,-1],[-1,1],[-1,-1]][lobe];
+    const g1=(Math.random()-0.5)*0.6,g2=(Math.random()-0.5)*0.6,g3=(Math.random()-0.5)*0.35;
+    const p=[g1,g2,g3];
+    p[axes[0]]+=signs[0]*r*0.8;p[axes[1]]+=signs[1]*r*0.8;
+    if(rot45){const x=p[0],y=p[1];p[0]=x*Math.cos(Math.PI/4)-y*Math.sin(Math.PI/4);p[1]=x*Math.sin(Math.PI/4)+y*Math.cos(Math.PI/4);}
+    pos[i*3]=p[0];pos[i*3+1]=p[1];pos[i*3+2]=p[2];
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({color,size:0.06,transparent:true,opacity}));
+  group.add(pts);return pts;
+}
+function buildDz2Cloud(r,n,opacity,color,group){
+  const pts1=new Float32Array(n*0.7*3);
+  for(let i=0;i<n*0.7;i++){
+    const sign=Math.random()<0.5?1:-1;
+    const g1=(Math.random()-0.5)*0.28,g2=(Math.random()-0.5)*0.28,g3=sign*r+(Math.random()-0.5)*0.35;
+    pts1[i*3]=g1;pts1[i*3+1]=g2;pts1[i*3+2]=g3;
+  }
+  const g1o=new THREE.BufferGeometry();g1o.setAttribute('position',new THREE.BufferAttribute(pts1,3));
+  group.add(new THREE.Points(g1o,new THREE.PointsMaterial({color,size:0.055,transparent:true,opacity})));
+  const pts2=new Float32Array(n*0.3*3);
+  for(let i=0;i<n*0.3;i++){
+    const a=Math.random()*Math.PI*2;const rr=0.9+(Math.random()-0.5)*0.22;
+    pts2[i*3]=rr*Math.cos(a);pts2[i*3+1]=(Math.random()-0.5)*0.22;pts2[i*3+2]=rr*Math.sin(a);
+  }
+  const g2o=new THREE.BufferGeometry();g2o.setAttribute('position',new THREE.BufferAttribute(pts2,3));
+  group.add(new THREE.Points(g2o,new THREE.PointsMaterial({color,size:0.052,transparent:true,opacity:opacity*0.8})));
+  return null;
+}
+function buildFCloud(angle,r,n,opacity,color,group){
+  const pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    const g1=(Math.random()-0.5)*0.5,g2=(Math.random()-0.5)*0.5,g3=(Math.random()-0.5)*0.4;
+    const lx=Math.cos(angle)*r+g1,ly=Math.sin(angle)*r+g2;
+    const lz=g3+Math.sin(angle*3)*0.3;
+    pos[i*3]=lx;pos[i*3+1]=ly;pos[i*3+2]=lz;
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({color,size:0.06,transparent:true,opacity}));
+  group.add(pts);return pts;
+}
+
+function buildAllFull(){
+  let rem=curEl.z;
+  const subColors={s:0x58a6ff,p:0x22d3ee,d:0xf0883e,f:0xf778ba};
+  FILLING.forEach(orb=>{
+    if(rem<=0)return;
+    const fill=Math.min(rem,orb.max);if(fill===0)return;
+    rem-=fill;
+    const t=orb.t;const color=subColors[t]||0xffffff;
+    const r={s:1.2,p:1.8,d:2.4,f:3.0}[t]||1.5;
+    const rr=r*(0.85+0.3*Math.random());
+    const pts2=[];for(let i=0;i<fill*80;i++){const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),rj=rr*(0.7+Math.random()*0.6);pts2.push([rj*Math.sin(ph)*Math.cos(th),rj*Math.sin(ph)*Math.sin(th),rj*Math.cos(ph)]);}
+    const pos=new Float32Array(pts2.length*3);pts2.forEach((p,i)=>{pos[i*3]=p[0];pos[i*3+1]=p[1];pos[i*3+2]=p[2];});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    ssGroup.add(new THREE.Points(g,new THREE.PointsMaterial({color,size:0.06,transparent:true,opacity:0.55})));
+    const showN=Math.min(fill,10);
+    for(let j=0;j<showN;j++){
+      const a=j/showN*Math.PI*2+(Math.random()-0.5)*0.3,elv=(Math.random()-0.5)*0.5;
+      const rj=rr*(0.9+Math.random()*0.2);
+      const ex=rj*Math.cos(a)*Math.cos(elv),ey=rj*Math.sin(a)*Math.cos(elv),ez=rj*Math.sin(elv);
+      const ec=j%2===0?0x79b8ff:0x4ddbff;
+      const em=new THREE.Mesh(new THREE.SphereGeometry(0.09,12,12),new THREE.MeshPhongMaterial({color:ec,emissive:ec,emissiveIntensity:0.7,shininess:140}));
+      em.position.set(ex,ey,ez);em.userData={spin:j%2===0?'↑':'↓',orbital:orb.n,energy:t};ssGroup.add(em);
+    }
+  });
+  document.getElementById('ss-info').textContent=`${curEl.name} (Z=${curEl.z}): all ${curEl.z} electrons · s=cyan · p=blue · d=orange · f=pink`;
+}
+
+function clearHighlight3D(){}
+
+// Raycasting for pick / hover
+const raycaster=new THREE.Raycaster();
+function pickOrbital(mouse){
+  if(!ssGroup||curSubshell==='all')return;
+  raycaster.setFromCamera(mouse,ssCamera);
+  // Find closest orbital group by checking electron positions
+  let best=-1,bestDist=1.5;
+  orbitalObjects.forEach((o,i)=>{
+    o.electrons.forEach(e=>{
+      const wp=e.getWorldPosition(new THREE.Vector3());
+      const dist=raycaster.ray.distanceToPoint(wp);
+      if(dist<bestDist){bestDist=dist;best=i;}
+    });
+  });
+  if(best>=0){
+    selectedOrbital=orbitalObjects[best].def.id;
+    updateOrbSelBar();
+    buildSubshell3D(curSubshell,selectedOrbital);
+  } else {
+    selectedOrbital='all';
+    updateOrbSelBar();
+    buildSubshell3D(curSubshell,'all');   
+  }
+}
+
+function hoverOrbital(mouse,cx,cy,rect){
+  if(!ssGroup||curSubshell==='all'){document.getElementById('tt3d').classList.remove('show');return;}
+  raycaster.setFromCamera(mouse,ssCamera);
+  let best=-1,bestDist=1.2;
+  orbitalObjects.forEach((o,i)=>{
+    o.electrons.forEach(e=>{
+      const wp=e.getWorldPosition(new THREE.Vector3());
+      const dist=raycaster.ray.distanceToPoint(wp);
+      if(dist<bestDist){bestDist=dist;best=i;}
+    });
+  });
+  const tt=document.getElementById('tt3d');
+  if(best>=0){
+    const o=orbitalObjects[best];
+    document.getElementById('tt-name').textContent=o.def.label;
+    document.getElementById('tt-max').textContent=o.def.max;
+    document.getElementById('tt-cur').textContent=o.eCnt;
+    document.getElementById('tt-spin').textContent=o.eCnt===0?'—':o.eCnt===1?'↑':'↑↓';
+    tt.style.left=(cx+14)+'px';tt.style.top=(cy-10)+'px';
+    tt.classList.add('show');
+  } else {
+    tt.classList.remove('show');
+  }
+}
+
+
+// Quantum jitter for electrons
+function applyJitter(t){
+  orbitalObjects.forEach(o=>{
+    o.electrons.forEach((e,i)=>{
+      if(!e.userData.basePos)return;
+      const bp=e.userData.basePos;
+      const freq=0.8+i*0.4;
+      e.position.x=bp[0]+Math.sin(t*freq*1.1+i)*0.06;
+      e.position.y=bp[1]+Math.cos(t*freq*0.9+i*1.3)*0.06;
+      e.position.z=bp[2]+Math.sin(t*freq*1.3+i*0.7)*0.06;
+      // Pulse glow
+      const pulse=(Math.sin(t*2+i)+1)*0.5;
+      e.material.emissiveIntensity=0.5+pulse*0.5;
+    });
+  });
+}
+
+function ssLoop(){
+  ssAnimId=requestAnimationFrame(ssLoop);
+  ssT+=0.010;
+  if(ssGroup){ssGroup.rotation.x=ssRotX+ssT*0.04;ssGroup.rotation.y=ssRotY+ssT*0.10;}
+  applyJitter(ssT);
+  if(ssRenderer&&ssScene&&ssCamera)ssRenderer.render(ssScene,ssCamera);
+}
+
+// Init
+window.addEventListener('load',()=>{
+  initThree();
+  selectEl(1);
+  document.getElementById('mod-sub').style.display='none';
+  buildSubshellTabs();
+  buildOrbSelBar();
+});
+</script>
+</body>
+</html>
